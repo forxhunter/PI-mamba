@@ -101,7 +101,7 @@ def read_val_records(path: Path) -> List[dict]:
 
 def windowed(records: Sequence[dict], step: int, field: str,
              window: int) -> Tuple[Optional[float], int]:
-    """Mean of ``field`` over the val records in ``(step - window, step]``.
+    """Mean of ``field`` over the val records in ``[step - window, step]``.
 
     The window is a span of training steps, not a count of records. Two runs
     that validate at different intervals then average over the same span, which

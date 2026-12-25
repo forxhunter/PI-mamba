@@ -96,9 +96,13 @@ def main() -> None:
               f"{sem:>8.3f}{f'[{lo:+.3f}, {hi:+.3f}]':>18}"
               f"{f'{better}/{better + worse}':>8}{sign_test(d):>8.3f}")
 
-    print(f"\n{len(np.array(a[args.key]['registered_frac_per_structure']))} "
-          f"paired structures. 'better' counts the pairs that improved out of "
-          f"those that changed at all.")
+    paired = a[args.key].get("registered_frac_per_structure")
+    if paired is None:
+        print("\nno paired structures: these files predate the per-structure "
+              "arrays, rerun sheet_recovery.py for both checkpoints")
+    else:
+        print(f"\n{len(paired)} paired structures. 'better' counts the pairs "
+              f"that improved out of those that changed at all.")
 
 
 if __name__ == "__main__":

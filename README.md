@@ -34,6 +34,7 @@ PI-Mamba generates protein CA traces with flow matching. Its sequence encoder is
   - `sheet_scaling.sh`: sheet formation across checkpoints
   - `sheet_recovery.py`: whether the model keeps a sheet it is handed part way along the flow path
   - `compare_recovery.py`, `compare_arms.sh`: paired comparison of two checkpoints' register retention
+  - `arm_readout.sh`: C_10, sheet content from noise and paired register retention for a control checkpoint and its arms, in one run
   - `compare_trajectories.py`: two runs' validation statistics lined up by step
   - `loss_vs_register.py`: per-structure flow-matching error against register retention
   - `check_pair_dilution.py`: how much of the distance map carries a sheet, and the model's error on it
@@ -167,6 +168,11 @@ python scripts/compare_recovery.py a.json b.json --key t0=0.9
 
 # Both at once for two training arms
 scripts/compare_arms.sh baseline.pt candidate.pt tag 200
+
+# The full readout for a control and its arms: C_10, sheet content from noise
+# (relaxed and projection-only) and paired register retention, same order and
+# same settings for every checkpoint
+scripts/arm_readout.sh control=base.pt scrambled=arm1.pt learnedA=arm2.pt
 ```
 
 Two scripts ask whether the loss sees the sheets at all:
@@ -187,7 +193,7 @@ secondary-structure statistics that each validation step already logs:
 python scripts/compare_trajectories.py \
     --log control=checkpoints/paper_512x16/train_log.jsonl \
     --log arm=checkpoints/arm/train_log.jsonl \
-    --field samples.L100.strand_frac --field val_loss --every 10000 --window 5
+    --field samples.L100.strand_frac --field val_loss --every 10000 --window 10000
 ```
 
 Read a trajectory, not a point. An earlier pair of ablation arms was compared at
@@ -195,7 +201,9 @@ Read a trajectory, not a point. An earlier pair of ablation arms was compared at
 the comparison carried no information. Ladders appear between 20000 and 100000
 steps. Each validation record samples 16 structures per length, so `--window`
 averages several records; a single reading of `strand_frac` moves by more than
-the effects worth measuring.
+the effects worth measuring. `--window` is a span of training steps, not a
+count of records, so two runs that validate at different intervals average over
+the same span.
 
 A note on reading scTM. At 100 samples the spread between seeds is larger than
 most effects worth measuring: one checkpoint gave 0.718 and 0.785 under
